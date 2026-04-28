@@ -1,27 +1,66 @@
-<div class="shell" [class.shell--collapsed]="sidebarCollapsed">
+<div class="shell" [class.shell--collapsed]="sidebarCollapsed" [class.shell--demo]="isDemoMode">
+
+  <!-- Demo mode banner -->
+  <div class="demo-banner" *ngIf="isDemoMode">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    <span><strong>Demo Mode</strong> — sample data only, nothing is saved</span>
+    <button (click)="logout()">Exit Demo</button>
+  </div>
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar__brand">
-      <span class="sidebar__logo">📈</span>
-      <span class="sidebar__name" *ngIf="!sidebarCollapsed">AnalyticsSaaS</span>
+      <div class="sidebar__logo-wrap">
+        <!-- Revvex ascending-bars logo -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- roof peak -->
+          <polyline points="2 11 12 3 22 11" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- bar 1 (short) -->
+          <rect x="4" y="15" width="4" height="6" rx="1" fill="white" opacity="0.7"/>
+          <!-- bar 2 (medium) -->
+          <rect x="10" y="12" width="4" height="9" rx="1" fill="white" opacity="0.85"/>
+          <!-- bar 3 (tall) -->
+          <rect x="16" y="8" width="4" height="13" rx="1" fill="white"/>
+        </svg>
+      </div>
+      <div class="sidebar__brand-text" *ngIf="!sidebarCollapsed">
+        <span class="sidebar__name">Revvex</span>
+        <span class="sidebar__tagline">ANALYTICS</span>
+      </div>
     </div>
 
     <nav class="sidebar__nav">
-      <a
-        class="sidebar__link"
-        *ngFor="let item of navItems"
-        [routerLink]="item.route"
-        routerLinkActive="sidebar__link--active"
-      >
-        <span class="sidebar__icon">{{ item.icon }}</span>
-        <span class="sidebar__label" *ngIf="!sidebarCollapsed">{{ item.label }}</span>
-      </a>
+      <ng-container *ngFor="let group of navGroups">
+        <span class="sidebar__group-label" *ngIf="!sidebarCollapsed">{{ group.title }}</span>
+        <a
+          class="sidebar__link"
+          *ngFor="let item of group.items"
+          [routerLink]="item.route"
+          routerLinkActive="sidebar__link--active"
+        >
+          <span class="sidebar__icon">
+            <ng-container [ngSwitch]="item.icon">
+              <svg *ngSwitchCase="'grid'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <svg *ngSwitchCase="'repeat'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <svg *ngSwitchCase="'layers'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <svg *ngSwitchCase="'users'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </ng-container>
+          </span>
+          <span class="sidebar__label" *ngIf="!sidebarCollapsed">{{ item.label }}</span>
+        </a>
+      </ng-container>
     </nav>
 
     <div class="sidebar__footer">
-      <button class="btn btn--ghost btn--sm" (click)="logout()">
-        <span>🚪</span>
-        <span *ngIf="!sidebarCollapsed">Sign out</span>
+      <div class="sidebar__user-row" *ngIf="!sidebarCollapsed">
+        <div class="sidebar__avatar">{{ userInitials }}</div>
+        <div class="sidebar__user-info">
+          <span class="sidebar__user-name">{{ userDisplayName }}</span>
+          <span class="sidebar__user-role">Admin</span>
+        </div>
+      </div>
+      <button class="sidebar__logout" (click)="logout()" [title]="'Sign out'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span *ngIf="!sidebarCollapsed">Logout</span>
       </button>
     </div>
   </aside>
@@ -29,11 +68,47 @@
   <!-- Main -->
   <div class="shell__main">
     <header class="topbar">
-      <button class="btn btn--ghost btn--icon" (click)="toggleSidebar()" aria-label="Toggle sidebar">
-        ☰
-      </button>
-      <div class="topbar__user" *ngIf="auth.currentUser as user">
-        <span class="topbar__email">{{ user.email }}</span>
+      <div class="topbar__left">
+        <button class="topbar__toggle" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar__search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search…" />
+        </div>
+      </div>
+      <div class="topbar__right">
+        <button class="topbar__icon-btn" title="Messages">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="topbar__icon-btn" title="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="topbar__badge"></span>
+        </button>
+        <div class="topbar__user-chip" (click)="toggleUserMenu()">
+          <div class="topbar__avatar">{{ userInitials }}</div>
+          <div class="topbar__user-info">
+            <span class="topbar__name">{{ userDisplayName }}</span>
+            <span class="topbar__role">Admin</span>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--color-text-secondary)" [style.transform]="showUserMenu ? 'rotate(180deg)' : ''"><polyline points="6 9 12 15 18 9"/></svg>
+
+          <!-- Dropdown menu -->
+          <div class="user-menu" *ngIf="showUserMenu" (click)="$event.stopPropagation()">
+            <div class="user-menu__header">
+              <div class="user-menu__avatar">{{ userInitials }}</div>
+              <div>
+                <p class="user-menu__name">{{ userDisplayName }}</p>
+                <p class="user-menu__email">{{ userEmail }}</p>
+              </div>
+            </div>
+            <div class="user-menu__divider"></div>
+            <button class="user-menu__item" (click)="logout()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign out
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
