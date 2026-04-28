@@ -1,0 +1,61 @@
+<div class="dashboard">
+  <header class="dashboard__header">
+    <h1>Analytics Dashboard</h1>
+    <button class="btn btn--outline" (click)="loadData()">Refresh</button>
+  </header>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="dashboard__loading">
+    <div class="spinner"></div>
+    <p>Loading metrics…</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !loading" class="dashboard__error">
+    <p>{{ error }}</p>
+    <button class="btn btn--primary" (click)="loadData()">Retry</button>
+  </div>
+
+  <!-- KPI Cards -->
+  <section *ngIf="metrics && !loading" class="dashboard__kpis">
+    <div class="kpi-card" *ngFor="let card of kpiCards">
+      <span class="kpi-card__label">{{ card.label }}</span>
+      <span class="kpi-card__value">{{ getMetricValue(card.key) }}</span>
+    </div>
+  </section>
+
+  <!-- Secondary metrics -->
+  <section *ngIf="metrics && !loading" class="dashboard__secondary">
+    <div class="stat-card">
+      <span class="stat-card__label">Trial Conversion Rate</span>
+      <span class="stat-card__value">{{ metrics.trialConversionRate }}%</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card__label">Avg Revenue / User</span>
+      <span class="stat-card__value">{{ formatCurrency(metrics.averageRevenuePerUser) }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card__label">New This Month</span>
+      <span class="stat-card__value">{{ metrics.newSubscriptionsThisMonth }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card__label">Canceled This Month</span>
+      <span class="stat-card__value stat-card__value--danger">{{ metrics.canceledThisMonth }}</span>
+    </div>
+  </section>
+
+  <!-- Revenue Chart placeholder -->
+  <section *ngIf="revenueHistory.length > 0 && !loading" class="dashboard__chart">
+    <h2>Revenue History (Last 6 Months)</h2>
+    <div class="chart-bars">
+      <div
+        class="chart-bar"
+        *ngFor="let point of revenueHistory"
+        [style.height.%]="(point.revenue / getMaxRevenue()) * 100"
+        [title]="point.date + ': ' + formatCurrency(point.revenue)"
+      >
+        <span class="chart-bar__label">{{ point.date | slice:0:7 }}</span>
+      </div>
+    </div>
+  </section>
+</div>

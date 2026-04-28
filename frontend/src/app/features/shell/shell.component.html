@@ -1,0 +1,44 @@
+<div class="shell" [class.shell--collapsed]="sidebarCollapsed">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <span class="sidebar__logo">📈</span>
+      <span class="sidebar__name" *ngIf="!sidebarCollapsed">AnalyticsSaaS</span>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a
+        class="sidebar__link"
+        *ngFor="let item of navItems"
+        [routerLink]="item.route"
+        routerLinkActive="sidebar__link--active"
+      >
+        <span class="sidebar__icon">{{ item.icon }}</span>
+        <span class="sidebar__label" *ngIf="!sidebarCollapsed">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="btn btn--ghost btn--sm" (click)="logout()">
+        <span>🚪</span>
+        <span *ngIf="!sidebarCollapsed">Sign out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="shell__main">
+    <header class="topbar">
+      <button class="btn btn--ghost btn--icon" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+        ☰
+      </button>
+      <div class="topbar__user" *ngIf="auth.currentUser as user">
+        <span class="topbar__email">{{ user.email }}</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.role === 'admin')",
+        ".write": "auth != null && auth.token.role === 'admin'",
+        ".validate": "newData.hasChildren(['id', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])",
+        "email": {
+          ".validate": "newData.isString() && newData.val().matches(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/)"
+        },
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "role": {
+          ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'member' || newData.val() === 'viewer')"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "subscriptions": {
+      ".read": "auth != null && auth.token.role === 'admin'",
+      ".write": "auth != null && auth.token.role === 'admin'",
+      "$subId": {
+        ".validate": "newData.hasChildren(['id', 'userId', 'planId', 'status', 'billingInterval', 'currentPeriodStart', 'currentPeriodEnd', 'cancelAtPeriodEnd', 'createdAt', 'updatedAt'])",
+        "status": {
+          ".validate": "newData.isString() && ['active','trialing','past_due','canceled','paused'].indexOf(newData.val()) !== -1"
+        },
+        "billingInterval": {
+          ".validate": "newData.isString() && (newData.val() === 'monthly' || newData.val() === 'yearly')"
+        }
+      }
+    },
+
+    "plans": {
+      ".read": true,
+      ".write": "auth != null && auth.token.role === 'admin'",
+      "$planId": {
+        ".validate": "newData.hasChildren(['id', 'name', 'description', 'priceMonthly', 'priceYearly', 'features', 'maxSeats', 'isActive', 'createdAt', 'updatedAt'])",
+        "priceMonthly": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "priceYearly": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "maxSeats": { ".validate": "newData.isNumber() && newData.val() >= 1" }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+<div class="subs-page">
+  <header class="subs-page__header">
+    <h1>Subscriptions</h1>
+    <span class="badge">{{ total }} total</span>
+  </header>
+
+  <div *ngIf="loading" class="loading-wrap">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="error && !loading" class="error-banner">
+    {{ error }} <button (click)="load()">Retry</button>
+  </div>
+
+  <div *ngIf="!loading && !error" class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User ID</th>
+          <th>Plan</th>
+          <th>Status</th>
+          <th>Interval</th>
+          <th>Period End</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sub of subscriptions">
+          <td class="mono">{{ sub.id | slice:0:8 }}…</td>
+          <td class="mono">{{ sub.userId | slice:0:8 }}…</td>
+          <td>{{ sub.planId | slice:0:8 }}…</td>
+          <td>
+            <span class="status-badge status-badge--{{ statusColors[sub.status] }}">
+              {{ sub.status }}
+            </span>
+          </td>
+          <td>{{ sub.billingInterval }}</td>
+          <td>{{ formatDate(sub.currentPeriodEnd) }}</td>
+          <td>
+            <button
+              class="btn btn--sm btn--danger"
+              *ngIf="sub.status !== 'canceled'"
+              (click)="cancelSubscription(sub.id)"
+            >
+              Cancel
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="subscriptions.length === 0">
+          <td colspan="7" class="empty">No subscriptions found.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button class="btn btn--outline btn--sm" (click)="goToPage(page - 1)" [disabled]="page === 1">
+        ‹ Prev
+      </button>
+      <span>Page {{ page }} of {{ totalPages }}</span>
+      <button class="btn btn--outline btn--sm" (click)="goToPage(page + 1)" [disabled]="page === totalPages">
+        Next ›
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+{
+  "data": {
+    "mrr": 299900,
+    "arr": 3598800,
+    "totalSubscriptions": 150,
+    "activeSubscriptions": 130,
+    "churnRate": 2.5,
+    "trialConversionRate": 65,
+    "averageRevenuePerUser": 2307,
+    "newSubscriptionsThisMonth": 12,
+    "canceledThisMonth": 3
+  }
+}
